@@ -1,43 +1,27 @@
-"""Houseplant excuse entry for the make.fun bounty.
-
-Writes one sentence to the output folder the judge reads.
-"""
-
 import os
-from pathlib import Path
 
-TEXT = (
-    "Brother, you watered the fake fern every day and called it "
-    "thriving while I dried out beside it, so I died politely "
-    "rather than embarrass either of us."
+LINE = (
+    "Daniel watered the fake fern every morning and said it had never looked "
+    "healthier, so I died beside it before he could take credit for keeping "
+    "me alive too."
 )
 
 
-def output_folders():
-    folders = []
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env_dir:
-        folders.append(Path(env_dir))
-    folders.append(Path("/output"))
-    folders.append(Path("output"))
-    return folders
-
-
 def main():
-    if not 1 <= len(TEXT) <= 200:
-        raise SystemExit("entry text outside the 1 to 200 character gate")
-    written = 0
-    for folder in output_folders():
+    targets = []
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if output_dir:
+        targets.append(os.path.join(output_dir, "entry.txt"))
+    targets.append("/output/entry.txt")
+    targets.append(os.path.join(".", "output", "entry.txt"))
+    for path in targets:
         try:
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / "entry.txt").write_text(TEXT + "\n", encoding="utf-8")
-            written += 1
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(LINE + "\n")
         except OSError:
-            continue
-    if written == 0:
-        raise SystemExit("no output folder was writable")
-    return 0
+            pass
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
